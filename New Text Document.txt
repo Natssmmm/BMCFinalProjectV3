@@ -1,0 +1,45 @@
+ProductCard(
+  productName: data['productName'],
+  price: data['price'],
+  imageUrl: data['imageUrl'],
+  onTap: () {
+    // <-- THIS WILL RUN WHEN THE CARD IS TAPPED
+  },
+),
+
+
+
+itemBuilder: (context, index) {
+  final productDoc = products[index];
+  final productData = productDoc.data() as Map<String, dynamic>;
+
+  return ProductCard(
+    productName: productData['name'],
+    price: productData['price'],
+    imageUrl: productData['imageUrl'],
+
+    // ✅ NEW: Add onTap to open product detail
+    onTap: () {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) => ProductDetailScreen(
+            productData: productData,
+            productId: productDoc.id, // ✅ Pass the Firestore document ID
+          ),
+        ),
+      );
+    },
+  );
+},
+
+return MultiProvider(
+  providers: [
+    ChangeNotifierProvider(create: (_) => CartProvider()),
+  ],
+  child: const MyApp(),
+);
+
+
+Provider.of<CartProvider>(context, listen: false)
+    .addItem(productId, productName, price);
+
